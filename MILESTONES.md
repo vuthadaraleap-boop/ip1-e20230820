@@ -28,3 +28,20 @@ The stores hold the state that more than one screen needs, or that must survive 
 A component keeps the state that only matters while its screen is open: the text typed in a form, its validation messages, the "submitting" flag, the message after a button click such as "Class is full.", and the payment method chosen in each row of the staff table. Nobody else needs these, and they should disappear when the page is closed. My rule is that if a value must be shared between screens or must survive navigation it goes in a store, and if it dies with the screen it stays in the component. The stores never fetch data themselves. They call the service layer, so in M3 only the services change when the real API replaces the mock.
 
 I kept the mock login simple on purpose: any password of 8 or more characters works for a known email, and no passwords are stored. The real hashing and JWT come in M2 and M3, and I will choose where to store the token then.
+
+# Milestones
+
+## M2 — Backend API
+
+### Checklist
+- [x] API contract (`docs/api.md`) and ERD (`docs/erd.md`) in `docs/`
+- [x] NestJS API with one module per resource (`plans`, `classes`, `memberships`, `bookings`, `categories`)
+- [x] Prisma schema, migrations, and seed script; PostgreSQL configured in Docker (`docker-compose.yml`)
+- [x] CRUD endpoints for 5 entities with server-side DTO validation (`ValidationPipe`)
+- [x] Correct status codes (`200`, `201`, `204`, `400`, `404`) and consistent error JSON
+
+### Design Question: Why did you choose this relation (1-N or N-N) between two of your entities?
+
+I chose a **one-to-many (1-N)** relation between `Plan` and `Membership` (one plan can be referenced by many memberships, while each membership belongs to one plan) instead of putting a `planId` directly on `User`. Members renew or switch plans over time, need a full history of `PENDING`, `ACTIVE`, and `CANCELLED` records, and must keep a snapshot of `priceCents` and `durationDays` at the time of request so future plan edits do not alter past memberships.
+
+I also chose a **many-to-many (N-N)** relation between `GymClass` and `Tag` using an explicit `ClassTag` join table because a single class can carry multiple labels (such as "Beginner Friendly" and "Morning") while each tag applies to many classes. Using a composite primary key `(classId, tagId)` prevents duplicate tags on the same class.
