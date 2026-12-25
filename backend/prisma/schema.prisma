@@ -36,32 +36,32 @@ enum BookingStatus {
 }
 
 model User {
-  id               Int           @id @default(autoincrement())
+  id               Int      @id @default(autoincrement())
   name             String
-  email            String        @unique
+  email            String   @unique
   passwordHash     String
-  role             Role          @default(MEMBER)
+  role             Role     @default(MEMBER)
   profilePhotoPath String?
-  createdAt        DateTime      @default(now())
+  createdAt        DateTime @default(now())
 
-  memberships      Membership[]
-  bookings         Booking[]
-  coachedClasses   GymClass[]    @relation("ClassCoach")
-  notesReceived    Note[]        @relation("MemberNotes")
-  notesAuthored    Note[]        @relation("AuthorNotes")
-  activityLogs     ActivityLog[]
+  memberships    Membership[]
+  bookings       Booking[]
+  coachedClasses GymClass[]    @relation("ClassCoach")
+  notesReceived  Note[]        @relation("MemberNotes")
+  notesAuthored  Note[]        @relation("AuthorNotes")
+  activityLogs   ActivityLog[]
 }
 
 model Plan {
-  id           Int          @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   name         String
   description  String
   priceCents   Int
   durationDays Int
-  active       Boolean      @default(true)
-  createdAt    DateTime     @default(now())
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
 
-  memberships  Membership[]
+  memberships Membership[]
 }
 
 model Membership {
@@ -77,32 +77,32 @@ model Membership {
   paymentMethod PaymentMethod?
   createdAt     DateTime         @default(now())
 
-  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan          Plan             @relation(fields: [planId], references: [id], onDelete: Restrict)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Restrict)
 
   @@index([userId, status])
 }
 
 model Category {
-  id        Int        @id @default(autoincrement())
-  name      String
-  parentId  Int?
-  active    Boolean    @default(true)
+  id       Int     @id @default(autoincrement())
+  name     String
+  parentId Int?
+  active   Boolean @default(true)
 
-  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children  Category[] @relation("CategoryTree")
-  classes   GymClass[]
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  classes  GymClass[]
 }
 
 model Tag {
-  id        Int        @id @default(autoincrement())
-  name      String
-  parentId  Int?
-  active    Boolean    @default(true)
+  id       Int     @id @default(autoincrement())
+  name     String
+  parentId Int?
+  active   Boolean @default(true)
 
-  parent    Tag?       @relation("TagTree", fields: [parentId], references: [id], onDelete: Restrict)
-  children  Tag[]      @relation("TagTree")
-  classes   ClassTag[]
+  parent   Tag?       @relation("TagTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Tag[]      @relation("TagTree")
+  classes  ClassTag[]
 }
 
 model GymClass {
@@ -117,17 +117,17 @@ model GymClass {
   coachId         Int
   createdAt       DateTime    @default(now())
 
-  category        Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  coach           User        @relation("ClassCoach", fields: [coachId], references: [id], onDelete: Restrict)
-  bookings        Booking[]
-  tags            ClassTag[]
+  category Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  coach    User       @relation("ClassCoach", fields: [coachId], references: [id], onDelete: Restrict)
+  bookings Booking[]
+  tags     ClassTag[]
 
   @@index([startsAt, status])
 }
 
 model ClassTag {
-  classId  Int
-  tagId    Int
+  classId Int
+  tagId   Int
 
   gymClass GymClass @relation(fields: [classId], references: [id], onDelete: Cascade)
   tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
@@ -143,8 +143,8 @@ model Booking {
   createdAt   DateTime      @default(now())
   cancelledAt DateTime?
 
-  gymClass    GymClass      @relation(fields: [classId], references: [id], onDelete: Cascade)
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymClass GymClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([classId, userId])
   @@index([userId, status])
@@ -158,8 +158,8 @@ model Note {
   createdAt DateTime  @default(now())
   hiddenAt  DateTime?
 
-  member    User      @relation("MemberNotes", fields: [memberId], references: [id], onDelete: Cascade)
-  author    User      @relation("AuthorNotes", fields: [authorId], references: [id], onDelete: Restrict)
+  member User @relation("MemberNotes", fields: [memberId], references: [id], onDelete: Cascade)
+  author User @relation("AuthorNotes", fields: [authorId], references: [id], onDelete: Restrict)
 }
 
 model ActivityLog {
@@ -172,7 +172,7 @@ model ActivityLog {
   newValue   Json?
   createdAt  DateTime @default(now())
 
-  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([entityType, createdAt])
 }
